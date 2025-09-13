@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Access Granted | Geek Easter Egg</title>
+<style>
+:root{
+  --bg:#0b0f10;
+  --fg:#d5f5d5;
+  --muted:#7de67d;
+  --accent:#33ff99;
+  --glitch:#00e5ff;
+  --warn:#ffdb66;
+  --danger:#ff6b6b;
+}
+html,body{height:100%}
+body{
+  margin:0; background:radial-gradient(1200px 600px at 10% -20%, #0f1719, #080b0c), var(--bg);
+  color:var(--fg); font:16px/1.5 "VT323", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  overflow:hidden;
+}
+.scanlines::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.06;
+  background-image:linear-gradient(rgba(255,255,255,.1) 1px, transparent 1px);
+  background-size:100% 3px; mix-blend-mode:overlay;
+}
+.container{max-width:880px; margin:0 auto; padding:24px; height:100%; display:flex; flex-direction:column}
+.panel{
+  border:1px solid #20312a; background:rgba(5,10,9,.6);
+  box-shadow:0 0 0 2px rgba(51,255,153,.06), 0 10px 30px rgba(0,0,0,.4);
+  border-radius:10px; overflow:hidden; flex:1; display:flex; flex-direction:column; min-height:420px;
+}
+.panel-header{
+  display:flex; align-items:center; gap:10px; padding:10px 14px; background:linear-gradient(180deg, #0e1514, #0b1110);
+  border-bottom:1px solid #1b2824; letter-spacing:.5px; color:var(--muted)
+}
+.dot{width:10px; height:10px; border-radius:50%; background:#2f4; box-shadow:0 0 6px #2f4; cursor:pointer}
+.title{font-weight:700}
+.screen{
+  position:relative; flex:1; padding:16px; overflow:auto; scrollbar-width:thin; scrollbar-color:#214d3a transparent;
+}
+.row{display:flex; gap:10px; align-items:flex-start}
+.prompt{color:var(--accent)}
+.out{white-space:pre-wrap}
+.input-line{display:flex; align-items:center; gap:10px; margin-top:8px}
+input[type="text"]{
+  flex:1; background:transparent; border:none; color:var(--fg);
+  outline:none; font:inherit; padding:6px 0;
+}
+.footer{
+  display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-top:1px solid #1b2824; color:#a5c7b1;
+  background:linear-gradient(180deg, #0b1110, #0a0f0e);
+}
+.tag{color:#8ef5c4}
+.btn{
+  color:var(--bg); background:var(--accent); border:none; padding:8px 12px; border-radius:6px; font-weight:700; cursor:pointer;
+  box-shadow:0 4px 14px rgba(51,255,153,.25);
+}
+
+/* Intro overlay */
+.intro{
+  position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#030605;
+  z-index:10; animation:fadeOut 1s ease forwards; animation-delay:2.7s;
+}
+.intro-card{
+  color:var(--fg); border:1px solid #173a2c; padding:22px 26px; border-radius:10px;
+  box-shadow:0 0 0 2px rgba(51,255,153,.06), 0 10px 30px rgba(0,0,0,.55);
+  width:min(540px, 92%); background:rgba(5,12,10,.65)
+}
+.intro-line{opacity:0; transform:translateY(6px); animation:rise .5s ease forwards}
+.intro-line:nth-child(1){animation-delay:.3s}
+.intro-line:nth-child(2){animation-delay:.9s}
+.intro-line:nth-child(3){animation-delay:1.5s}
+.intro-line:nth-child(4){animation-delay:2.1s}
+@keyframes rise{to{opacity:1; transform:none}}
+@keyframes fadeOut{to{opacity:0; visibility:hidden}}
+
+/* Glitch heading */
+.glitch{
+  position:relative; display:inline-block; color:var(--accent); text-shadow:0 0 8px rgba(51,255,153,.6)
+}
+.glitch::before, .glitch::after{
+  content:attr(data-text); position:absolute; left:0; top:0; width:100%;
+}
+.glitch::before{color:var(--glitch); transform:translate(2px,0); opacity:.7}
+.glitch::after{color:#f0f; transform:translate(-2px,0); opacity:.5}
+
+@media (max-width:520px){ .title{font-size:14px} }
+</style>
+</head>
+<body class="scanlines">
+<!-- Intro -->
+<div class="intro" aria-hidden="true">
+  <div class="intro-card">
+    <div class="intro-line">&gt; Initializing sequence...</div>
+    <div class="intro-line">&gt; Verifying credentials...</div>
+    <div class="intro-line">&gt; Welcome, curious mind.</div>
+    <div class="intro-line"><span class="glitch" data-text="Access Granted">Access Granted</span> ✅</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="dot" title="Tap 3x for a secret"></div>
+      <div class="title">GEK‑01 Terminal — Secure Shell</div>
+    </div>
+
+    <div class="screen" id="screen" role="log" aria-live="polite">
+      <div class="row"><span class="prompt">system</span><pre class="out">Boot log: OK
+Type 'help' to see available commands.</pre></div>
+    </div>
+
+    <div class="footer">
+      <div>Mode: <span class="tag">Easter Egg</span> • Theme: <span class="tag">Cyber‑Terminal</span></div>
+      <button class="btn" id="surpriseBtn">Lucky Scan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const screenEl = document.getElementById('screen');
+
+const jokes = [
+  "Why did the robot go on a diet? It had too many bytes.",
+  "I told my code a joke… it didn't get it — no sense of humor in strict mode.",
+  "404: Joke not found. 200: Laugh delivered.",
+  "Cache me outside, how ‘bout dat?"
+];
+
+const links = [
+  {label:"Eduverse Uganda", url:"https://example.com/eduverse"},
+  {label:"Robotics Society", url:"https://example.com/robotics"},
+  {label:"Instagram", url:"https://instagram.com/yourhandle"}
+];
+
+const cabinetData = [
+  {role:"President", name:"Anne‑Marie"},
+  {role:"Vice President", name:"Claude (Klaide)"},
+  {role:"Advisor", name:"Douglas"},
+  {role:"Secretary", name:"Genevive"},
+  {role:"Speakers", name:"Timothy & Praise"}
+];
+
+function row(prompt, text){
+  const wrap = document.createElement('div'); wrap.className='row';
+  const p = document.createElement('span'); p.className='prompt'; p.textContent = prompt;
+  const pre = document.createElement('pre'); pre.className='out'; pre.textContent = text;
+  wrap.appendChild(p); wrap.appendChild(pre); screenEl.appendChild(wrap);
+  screenEl.scrollTop = screenEl.scrollHeight;
+}
+
+function typeRow(prompt, text, speed=18){
+  return new Promise(resolve=>{
+    const wrap = document.createElement('div'); wrap.className='row';
+    const p = document.createElement('span'); p.className='prompt'; p.textContent = prompt;
+    const pre = document.createElement('pre'); pre.className='out';
+    wrap.appendChild(p); wrap.appendChild(pre); screenEl.appendChild(wrap);
+    let i=0;
+    const int = setInterval(()=>{
+      pre.textContent = text.slice(0, ++i);
+      screenEl.scrollTop = screenEl.scrollHeight;
+      if(i>=text.length){ clearInterval(int); resolve(); }
+    }, speed);
+  });
+}
+
+function printHelp(){
+  row("help", `Available commands:
+ - whoami
+ - cabinet  (alias: klaide)
+ - run innovation.exe
+ - joke
+ - links
+ - clear`);
+}
+
+function printWho(){
+  row("whoami", "You are the curious one. Access level: Green.");
+}
+
+async function printCabinetAnimated(){
+  await typeRow("cabinet", "Decrypting roster...  █████░░ 67%");
+  await typeRow("system", "Status: CLASSIFIED → clearance confirmed.");
+  await typeRow("system", "Opening dossier: Leadership Team");
+
+  for (const item of cabinetData){
+    await typeRow("dossier", `• ${item.role}: ${item.name}`, 12);
+    await new Promise(r=>setTimeout(r,140));
+  }
+
+  row("system", "Note: Great teams debug reality together.");
+}
+
+async function runInnovation(){
+  await typeRow("run innovation.exe", "Compiling courage...");
+  await typeRow("system", "⚙️ Spinning up ideas…");
+  await typeRow("system", "⚡ Sparks detected. Bringing concepts online…");
+  row("system", "Quote: Innovation isn’t code — it’s courage wrapped in circuitry.");
+}
+
+function printJoke(){
+  const j = jokes[Math.floor(Math.random()*jokes.length)];
+  row("joke", j);
+}
+
+function printLinks(){
+  const list = links.map(l => `• ${l.label} — ${l.url}`).join("\n");
+  row("links", list);
+}
+
+function clearScreen(){
+  screenEl.innerHTML = '';
+  // Re-add input after clearing
+  screenEl.appendChild(inputWrap);
+}
+
+// Input line
+const inputWrap = document.createElement('div');
+inputWrap.className = 'input-line';
+const promptEl = document.createElement('span'); promptEl.className='prompt'; promptEl.textContent='guest';
+const inputEl = document.createElement('input'); inputEl.type='text'; inputEl.placeholder="type a command (try: help)";
+inputWrap.appendChild(promptEl); inputWrap.appendChild(inputEl);
+screenEl.appendChild(inputWrap);
+
+inputEl.addEventListener('keydown', e=>{
+  if(e.key==='Enter'){
+    const cmd = inputEl.value.trim().toLowerCase();
+    if(!cmd) return;
+    // Echo the command
+    row("guest", cmd);
+
+    switch(cmd){
+      case 'help': printHelp(); break;
+      case 'whoami': printWho(); break;
+      case 'cabinet': printCabinetAnimated(); break;
+      case 'klaide': printCabinetAnimated(); break; // alias
+      case 'run innovation.exe': runInnovation(); break;
+      case 'joke': printJoke(); break;
+      case 'links': printLinks(); break;
+      case 'clear': clearScreen(); break;
+      default: row("system", "Unknown command. Type 'help' to see options."); break;
+    }
+    inputEl.value='';
+  }
+});
+
+// Lucky Scan button = random easter egg
+document.getElementById('surpriseBtn').addEventListener('click', ()=>{
+  const eggs = [
+    ()=> typeRow("system", "Decrypting hidden poem… \"We debug reality with kindness.\""),
+    ()=> printJoke(),
+    ()=> row("system", "Secret tip: Click the green dot 3 times.")
+  ];
+  eggs[Math.floor(Math.random()*eggs.length)]();
+});
+
+// Triple-click dot easter egg
+let clicks=0, timer;
+document.querySelector('.dot').addEventListener('click', ()=>{
+  clicks++; clearTimeout(timer);
+  timer = setTimeout(()=>{ clicks=0 }, 500);
+  if(clicks===3){
+    clicks=0;
+    row("root", "Access: SUPERUSER. Bonus link: https://example.com/secret");
+  }
+});
+
+// Focus input on load and when screen is tapped
+window.addEventListener('load', ()=> inputEl.focus());
+screenEl.addEventListener('click', ()=> inputEl.focus());
+</script>
+</body>
+</html>
